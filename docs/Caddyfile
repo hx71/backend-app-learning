@@ -1,0 +1,10 @@
+# Caddyfile (Subdomain + Auto HTTPS)
+blog.web-appx.my.id {
+    encode gzip zstd
+    reverse_proxy localhost:8001
+}
+
+api.web-appx.my.id {
+    encode gzip zstd
+    reverse_proxy localhost:8080
+}
