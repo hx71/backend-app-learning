@@ -54,6 +54,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+
+      - name: Build Binary Linux di GitHub Runner
+        run: CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o server ./cmd/server
+
       - name: Setup SSH Key
         run: |
           mkdir -p ~/.ssh
@@ -61,17 +69,15 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -p ${{ secrets.VPS_PORT }} -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Upload Backend ke VPS
+      - name: Upload Binary & Config ke VPS
         run: |
           ssh -p ${{ secrets.VPS_PORT }} ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
             "mkdir -p /var/www/miniblog/backend"
 
-          rsync -avz --delete \
-            --exclude '.git' \
-            --exclude '.env' \
-            --exclude 'bin' \
+          rsync -avz \
             -e "ssh -p ${{ secrets.VPS_PORT }}" \
-            ./ ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/miniblog/backend/
+            server Dockerfile docker-compose.prod.yml migrations \
+            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/miniblog/backend/
 
       - name: Tulis .env & Jalankan Docker Compose di VPS
         run: |
