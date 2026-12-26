@@ -2,7 +2,41 @@
 marp: true
 theme: default
 paginate: true
+style: |
+  section pre { line-height: 1.18; }
+  section.intro { font-size: 26px; }
+  section.compact { font-size: 24px; padding: 35px 55px; }
+  section.dense { font-size: 21px; padding: 30px 50px; }
+  section.dense pre { font-size: 16px; line-height: 1.2; }
+
+  section { font-family: "Helvetica Neue", sans-serif; color: #243959; background: #f5f8fc; border-top: 8px solid #00b59e; }
+  section h2 { color: #10294b; letter-spacing: -0.035em; font-size: 1.55em; }
+  section strong { color: #075e68; }
+  section code { background: #dfebf5; color: #164782; }
+  section pre { background: #102440; border: none; border-radius: 12px; padding: 12px 20px; }
+  section pre code, section pre code span { color: #e2f3ff; background: transparent; }
+  section pre code .hljs-string, section pre code .hljs-comment { color: #86e8cb; }
+  section pre code .hljs-keyword, section pre code .hljs-attr { color: #ffc583; }
+  section li::marker { color: #008979; font-weight: bold; }
+  section th { background: #173557; color: white; }
+  section th strong { color: white; }
+  section::after { color: #49708c; font-size: 18px; }
+  section.cover { background: radial-gradient(circle at 90% 50%, #126574 0 12%, #10465c 12% 21%, #11314e 21% 30%, #091e39 30%); color: white; padding: 80px; }
+  section.cover h1 { color: white; font-size: 66px; letter-spacing: -3px; line-height: 1.12; }
+  section.cover h3 { color: #62e4c7; font-size: 27px; }
+  section.cover p { max-width: 720px; font-size: 25px; color: #c4d7ec; }
+  section.cover::after { display: none; }
+  section.agenda ol { padding: 0; list-style: none; counter-reset: item; font-size: 25px; }
+  section.agenda li { counter-increment: item; margin: 6px 0; padding: 8px 20px; background: white; border-radius: 8px; }
+  section.agenda li::before { content: "0" counter(item); color: #008477; font-weight: bold; margin-right: 22px; }
+  section.intro ul { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 0; list-style: none; }
+  section.intro li { background: white; border-left: 5px solid #00b59e; border-radius: 8px; padding: 18px; margin: 0; font-size: 23px; }
+  section.intro strong { display: block; font-size: 1.1em; }
+  section.intro p strong { display: inline; }
+
 ---
+
+<!-- _class: cover -->
 
 # Deploy Go + Vue.js ke VPS
 ### Docker Compose · Caddy (Auto HTTPS) · GitHub Actions
@@ -11,14 +45,30 @@ Panduan praktis untuk pemula: dari laptop lokal hingga aplikasi online di subdom
 
 ---
 
+<!-- _class: agenda -->
+
 ## Daftar Isi
 
-1. **Arsitektur Deployment** — Gambaran besar alur deploy
-2. **Tahap 1:** Siapkan Project (`Dockerfile` Backend & Frontend)
-3. **Tahap 2:** Setting `docker-compose.prod.yml` & `Caddyfile`
-4. **Tahap 3:** Siapkan VPS, DNS Subdomain, SSH Key & GitHub Secrets
-5. **Tahap 4:** Workflow GitHub Actions (Auto-Deploy & Manual Trigger)
-6. **Verifikasi & Troubleshooting Cepat**
+1. **Pengantar Deployment**
+2. **Arsitektur Deployment** — Gambaran besar alur deploy
+3. **Tahap 1:** Siapkan Project (`Dockerfile` Backend & Frontend)
+4. **Tahap 2:** Setting `docker-compose.prod.yml` & `Caddyfile`
+5. **Tahap 3:** Siapkan VPS, DNS Subdomain, SSH Key & GitHub Secrets
+6. **Tahap 4:** Workflow GitHub Actions (Auto-Deploy & Manual Trigger)
+7. **Verifikasi & Troubleshooting Cepat**
+
+---
+
+<!-- _class: intro -->
+
+## Apa Itu Deployment?
+
+**Deployment** adalah proses menyiapkan dan menjalankan aplikasi di server agar pengguna bisa mengaksesnya lewat internet.
+
+- **VPS (Virtual Private Server)** adalah server virtual yang bisa kamu sewa untuk menjalankan aplikasi sepanjang waktu.
+- **Docker** adalah platform untuk mengemas dan menjalankan aplikasi beserta kebutuhannya dalam lingkungan terisolasi yang disebut *container*.
+- **Caddy** adalah server web yang mengaktifkan HTTPS secara otomatis dan meneruskan permintaan ke aplikasi sesuai nama domain.
+- **GitHub Actions** adalah layanan GitHub untuk menjalankan tugas otomatis, seperti menguji kode dan memperbarui aplikasi di VPS setelah `git push`.
 
 ---
 
@@ -44,6 +94,8 @@ Panduan praktis untuk pemula: dari laptop lokal hingga aplikasi online di subdom
 
 ---
 
+<!-- _class: compact -->
+
 ## Tahap 1: Siapkan Project yang Siap Deploy
 
 - Pastikan build lokal sukses (`make build`) dan `.env` masuk `.gitignore`
@@ -55,7 +107,9 @@ Panduan praktis untuk pemula: dari laptop lokal hingga aplikasi online di subdom
 
 ---
 
-## Isi File: `Dockerfile` & `nginx.conf`
+<!-- _class: dense -->
+
+## Tahap 1: Dockerfile untuk Backend
 
 **`backend/Dockerfile`:** *(binary `server` di-compile di GitHub Runner agar VPS tidak OOM)*
 ```dockerfile
@@ -67,6 +121,12 @@ COPY migrations ./migrations
 EXPOSE 8080
 CMD ["./server"]
 ```
+
+---
+
+<!-- _class: dense -->
+
+## Tahap 1: Dockerfile & Nginx untuk Frontend
 
 **`frontend/Dockerfile` & `frontend/nginx.conf`:** *(folder `dist/` di-build di GitHub Runner)*
 ```dockerfile
@@ -87,6 +147,8 @@ server {
 
 ---
 
+<!-- _class: dense -->
+
 ## Tahap 2: Setting Docker Compose & Caddyfile
 
 **`Caddyfile` (Subdomain + Auto HTTPS di Host VPS):**
@@ -106,6 +168,12 @@ api.web-appx.my.id {
 - `postgres` — Database PostgreSQL 16 + volume persisten
 - `backend` — REST API Go (expose port `8080:8080`)
 - `frontend` — Vue `dist/` via Nginx (expose port `8001:80`)
+
+---
+
+<!-- _class: dense -->
+
+## Tahap 2: Pasang Caddyfile di VPS
 
 **Upload & Reload `Caddyfile` ke VPS (untuk VPS Dedicated / IP publik sendiri):**
 ```bash
@@ -160,6 +228,8 @@ volumes:
 
 ---
 
+<!-- _class: compact -->
+
 ## Tahap 3A: Persiapan VPS & DNS Subdomain
 
 **1. `[Di VPS]` Login SSH (`ssh ubuntu@<IP_VPS>`), lalu jalankan sekali saja:**
@@ -181,22 +251,27 @@ sudo mkdir -p /var/www/miniblog && sudo chown -R $USER:$USER /var/www/miniblog
 
 ---
 
+<!-- _class: dense -->
+
 ## Tahap 3B: Buat & Hubungkan SSH Key
 
-```text
-  [Laptop Lokal] buat 2 file key:
-    ├── github_deploy.pub  (Public Key)  ──▶ pasang di VPS (~/.ssh/authorized_keys)
-    └── github_deploy      (Private Key) ──▶ simpan di GitHub Secrets (VPS_SSH_KEY)
-```
+Simpan kunci publik (`github_deploy.pub`) di VPS dan kunci privat (`github_deploy`) di GitHub Secrets (`VPS_SSH_KEY`).
 
-1. **`[Di Laptop Lokal]` Buat key baru** *(pakai `-f` nama unik agar key lama tidak tertimpa)*:
+1. **Buat key baru di laptop dengan nama file unik:**
    ```bash
    ssh-keygen -t ed25519 -C "github-deploy" -f ~/.ssh/github_deploy
    ```
-2. **`[Di Laptop Lokal]` Kirim Public Key ke VPS** *(jika port SSH bukan 22, pakai `-p <PORT>`)*:
+2. **Kirim public key ke VPS. Sesuaikan port SSH jika berbeda dari 22.**
    ```bash
    ssh-copy-id -i ~/.ssh/github_deploy.pub -p 22 ubuntu@<IP_VPS_KAMU>
    ```
+
+---
+
+<!-- _class: compact -->
+
+## Tahap 3B: Tes Login & Salin Private Key
+
 3. **`[Di Laptop Lokal]` Tes login tanpa password** *(jika langsung masuk, key berhasil terupload)*:
    ```bash
    ssh -i ~/.ssh/github_deploy -p 22 ubuntu@<IP_VPS_KAMU>
@@ -207,6 +282,8 @@ sudo mkdir -p /var/www/miniblog && sudo chown -R $USER:$USER /var/www/miniblog
    ```
 
 ---
+
+<!-- _class: compact -->
 
 ## Tahap 3C: Isi GitHub Environment Secrets `[Di GitHub]`
 
@@ -225,6 +302,8 @@ Buka repo GitHub → **Settings** → **Environments** → **New environment** (
 
 ---
 
+<!-- _class: compact -->
+
 ## Tahap 4: Workflow GitHub Actions (`.github/workflows/deploy.yml`)
 
 Gunakan alur **3 tahap berurutan: `1. Test` → `2. Build` → `3. Deploy`** (`environment: production`):
@@ -237,6 +316,8 @@ Gunakan alur **3 tahap berurutan: `1. Test` → `2. Build` → `3. Deploy`** (`e
    - SSH ke VPS: tulis `.env` (`chmod 600`) lalu jalankan `docker compose -f docker-compose.prod.yml up -d --build`
 
 ---
+
+<!-- _class: dense -->
 
 ## Isi File: `.github/workflows/deploy.yml` (Backend)
 
@@ -278,7 +359,9 @@ jobs:
 
 ---
 
-## Auto-Deploy vs Manual Deploy
+<!-- _class: dense -->
+
+## Tahap 4: Auto-Deploy
 
 **Mode Auto-Deploy (default):**
 ```yaml
@@ -287,6 +370,12 @@ on:
     branches: [main]   # Jalan otomatis saat push / Merge PR ke main
   workflow_dispatch:   # Bisa juga dijalankan manual
 ```
+
+---
+
+<!-- _class: dense -->
+
+## Tahap 4: Manual Deploy & Release Tag
 
 **Mode Manual Saja (matikan auto-deploy):**
 ```yaml
@@ -303,6 +392,8 @@ git tag -a v1.0.0 -m "Release v1.0.0" && git push origin v1.0.0
 *Di `deploy.yml` ganti `branches: [main]` menjadi `tags: ['v*']`. Di GitHub Environment `production`, pastikan **Deployment branches and tags** tetap **No restriction** (atau izinkan `v*`).*
 
 ---
+
+<!-- _class: compact -->
 
 ## Perbedaan Deploy Backend vs Frontend
 
@@ -334,6 +425,8 @@ sudo journalctl -u caddy -n 15 --no-pager               # Cek log SSL / Caddy
 
 ---
 
+<!-- _class: dense -->
+
 ## Database Migration, Update & Rollback
 
 **1. Migration & Cek Database di VPS:**
@@ -349,6 +442,8 @@ sudo journalctl -u caddy -n 15 --no-pager               # Cek log SSL / Caddy
 - **Rollback cepat:** `git revert HEAD && git push origin main` (mengembalikan ke commit sebelumnya secara aman).
 
 ---
+
+<!-- _class: dense -->
 
 ## Troubleshooting Kendala Nyata saat Deploy
 
