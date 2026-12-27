@@ -72,6 +72,22 @@ Panduan praktis untuk pemula: dari laptop lokal hingga aplikasi online di subdom
 
 ---
 
+<!-- _class: compact -->
+
+## Pilihan Tools CI/CD
+
+Beberapa tools yang bisa digunakan untuk menjalankan build, test, dan deployment aplikasi:
+
+- **GitHub Actions** — terintegrasi dengan repository GitHub; digunakan pada panduan ini.
+- **GitLab CI/CD** — pipeline didefinisikan di file `.gitlab-ci.yml`.
+- **Jenkins** — fleksibel dan dapat dijalankan di server sendiri.
+- **CircleCI** — layanan CI/CD terkelola yang terhubung ke repository.
+- **Azure Pipelines** — cocok untuk proyek yang memakai Azure DevOps.
+
+Pilih tool yang sesuai dengan platform repository dan kebutuhan deployment.
+
+---
+
 ## Arsitektur Deployment
 
 ```text
