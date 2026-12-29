@@ -5,14 +5,14 @@ import (
 
 	"app-learning-backend/internal/models"
 
-	"gorm.io/driver/postgres"
+	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 )
 
 func ConnectDatabase(dsn string) *gorm.DB {
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	if err != nil {
-		log.Fatalf("gagal terhubung ke PostgreSQL: %v", err)
+		log.Fatalf("gagal terhubung ke MySQL: %v", err)
 	}
 
 	if !db.Migrator().HasTable(&models.User{}) || !db.Migrator().HasTable(&models.Post{}) {

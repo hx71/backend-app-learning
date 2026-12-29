@@ -10,8 +10,8 @@ help: ## Tampilkan daftar perintah backend
 	@echo "  make migrate-up   - Jalankan SQL migration (buat tabel)"
 	@echo "  make migrate-down - Rollback SQL migration (hapus tabel)"
 	@echo "  make seed         - Isi data contoh (2 user demo + 4 artikel)"
-	@echo "  make db-up        - Jalankan PostgreSQL via Docker Compose"
-	@echo "  make db-down      - Hentikan PostgreSQL Docker Compose"
+	@echo "  make db-up        - Jalankan MySQL via Docker Compose"
+	@echo "  make db-down      - Hentikan MySQL Docker Compose"
 
 setup: ## Salin .env.example ke .env jika belum ada
 	@cp -n .env.example .env || true
@@ -29,16 +29,16 @@ test: ## Jalankan unit test
 	@go test ./...
 
 migrate-up: ## Jalankan SQL migration
-	@set -a && . ./.env && set +a && PGPASSWORD="$$DB_PASS" psql -h "$$DB_HOST" -p "$$DB_PORT" -U "$$DB_USER" -d "$$DB_NAME" -f migrations/001_create_users_and_posts.up.sql
+	@go run ./cmd/migrate up
 
 migrate-down: ## Rollback SQL migration
-	@set -a && . ./.env && set +a && PGPASSWORD="$$DB_PASS" psql -h "$$DB_HOST" -p "$$DB_PORT" -U "$$DB_USER" -d "$$DB_NAME" -f migrations/001_create_users_and_posts.down.sql
+	@go run ./cmd/migrate down
 
-seed: ## Isi data contoh ke PostgreSQL
+seed: ## Isi data contoh ke MySQL
 	@go run ./cmd/seed
 
-db-up: ## Jalankan PostgreSQL dengan Docker Compose
+db-up: ## Jalankan MySQL dengan Docker Compose
 	@docker compose up -d
 
-db-down: ## Hentikan PostgreSQL Docker Compose
+db-down: ## Hentikan MySQL Docker Compose
 	@docker compose down

@@ -28,8 +28,8 @@ func (h *PostHandler) GetAll(c *gin.Context) {
 	query := h.DB.Preload("Author").Order("created_at DESC")
 
 	if search := strings.TrimSpace(c.Query("q")); search != "" {
-		like := "%" + search + "%"
-		query = query.Where("title ILIKE ? OR content ILIKE ?", like, like)
+		like := "%" + strings.ToLower(search) + "%"
+		query = query.Where("LOWER(title) LIKE ? OR LOWER(content) LIKE ?", like, like)
 	}
 
 	if err := query.Find(&posts).Error; err != nil {

@@ -27,11 +27,11 @@ func Load() Config {
 
 	cfg := Config{
 		Port:         getEnv("PORT", "8080"),
-		DBConnection: getEnv("DB_CONNECTION", "postgres"),
-		DBHost:       getEnv("DB_HOST", "localhost"),
-		DBPort:       getEnv("DB_PORT", "5432"),
-		DBUser:       getEnv("DB_USER", "postgres"),
-		DBPass:       getEnv("DB_PASS", "postgres"),
+		DBConnection: getEnv("DB_CONNECTION", "mysql"),
+		DBHost:       getEnv("DB_HOST", "127.0.0.1"),
+		DBPort:       getEnv("DB_PORT", "3306"),
+		DBUser:       getEnv("DB_USER", "root"),
+		DBPass:       getEnv("DB_PASS", ""),
 		DBName:       getEnv("DB_NAME", "miniblog"),
 		DBSSLMode:    getEnv("DB_SSLMODE", "disable"),
 		JWTSecret:    getEnv("JWT_SECRET", "super-secret-change-in-production"),
@@ -39,8 +39,8 @@ func Load() Config {
 	}
 
 	cfg.DatabaseURL = fmt.Sprintf(
-		"host=%s user=%s password=%s dbname=%s port=%s sslmode=%s TimeZone=Asia/Jakarta",
-		cfg.DBHost, cfg.DBUser, cfg.DBPass, cfg.DBName, cfg.DBPort, cfg.DBSSLMode,
+		"%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local",
+		cfg.DBUser, cfg.DBPass, cfg.DBHost, cfg.DBPort, cfg.DBName,
 	)
 
 	return cfg
