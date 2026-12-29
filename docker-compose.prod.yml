@@ -33,7 +33,7 @@ services:
       DB_NAME: ${DB_NAME}
       DB_SSLMODE: disable
       JWT_SECRET: ${JWT_SECRET}
-      FRONTEND_URL: https://blog.web-appx.my.id
+      FRONTEND_URL: https://fana.web-appx.my.id 
 
 volumes:
   mysql_data:
