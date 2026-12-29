@@ -30,6 +30,11 @@ func SetupRouter(db *gorm.DB, cfg config.Config) *gin.Engine {
 			c.JSON(http.StatusOK, gin.H{"status": "ok"})
 		})
 
+		// Versi API
+		api.GET("/version", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{"version": cfg.AppVersion})
+		})
+
 		// Auth (Public)
 		auth := api.Group("/auth")
 		{

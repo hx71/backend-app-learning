@@ -32,6 +32,7 @@ Fitur utama: **Halaman Public (baca artikel tanpa login)** + **Auth JWT (Registe
 | Method | Endpoint | Akses | Keterangan |
 |---|---|---|---|
 | `GET` | `/api/health` | Public | Cek status server |
+| `GET` | `/api/version` | Public | Ambil versi API |
 | `POST` | `/api/auth/register` | Public | Daftar akun baru (mengembalikan JWT) |
 | `POST` | `/api/auth/login` | Public | Login akun (mengembalikan JWT) |
 | `GET` | `/api/posts` | Public | Ambil semua artikel (mendukung `?q=kata`) |

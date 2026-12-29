@@ -7,8 +7,12 @@ import (
 	"github.com/joho/godotenv"
 )
 
+// DefaultAppVersion adalah versi default API yang juga bisa di-override saat build (-ldflags).
+var DefaultAppVersion = "1.0.0"
+
 type Config struct {
 	Port         string
+	AppVersion   string
 	DBConnection string
 	DBHost       string
 	DBPort       string
@@ -27,6 +31,7 @@ func Load() Config {
 
 	cfg := Config{
 		Port:         getEnv("PORT", "8080"),
+		AppVersion:   getEnv("APP_VERSION", DefaultAppVersion),
 		DBConnection: getEnv("DB_CONNECTION", "postgres"),
 		DBHost:       getEnv("DB_HOST", "localhost"),
 		DBPort:       getEnv("DB_PORT", "5432"),
